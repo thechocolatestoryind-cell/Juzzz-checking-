@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#012863">
+<meta name="robots" content="noindex,nofollow">
+<title>Pharma Lead</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" href="icons/favicon-32x32.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="capsule"><i></i><i></i></div><b>Pharma Lead</b></div>
+<header class="top">
+  <img src="icons/logo.png" alt="Pharma Lead" class="logo">
+  <button id="installBtn" class="btn small primary" hidden>Install app</button>
+</header>
+
+<main>
+  <section id="view-leads" class="view">
+    <div id="hero"></div>
+    <div id="goal"><div class="bottle"><i></i></div><div><h2>Today’s target</h2><p id="goalText"></p></div></div>
+    <div class="strip"><p id="stripText"></p><div id="blister"></div></div>
+    <div class="summary" id="summary"></div>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search store, area or phone" aria-label="Search">
+      <div class="row">
+        <select id="cityFilter" aria-label="City"></select>
+        <select id="statusFilter" aria-label="Status" hidden></select>
+      </div>
+    </div>
+    <div id="pills" class="pills"></div>
+    <div id="list" class="cards"></div>
+    <button id="addBtn" class="btn ghost wide">+ Add a new store</button>
+  </section>
+
+  <section id="view-dashboard" class="view" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="panel"><h2>Lead status</h2><div class="donutWrap"><svg id="donut" viewBox="0 0 42 42" role="img" aria-label="Lead status chart"></svg><ul id="legend" class="legend"></ul></div></div>
+      <div class="panel"><h2>Response by city</h2><div id="cityBars"></div><p class="hint">Green: yes or confirmed. Red: rejected. Grey: rest.</p></div>
+    </div>
+    <div class="panel"><h2>Stores that said yes</h2><div id="yesList"></div><button class="btn ghost wide" data-export="yes">Export these (CSV)</button></div>
+  </section>
+
+  <section id="view-export" class="view" hidden>
+    <div class="panel"><h2>Export</h2>
+      <button class="btn primary wide" data-export="all">All leads (CSV for Excel)</button>
+      <button class="btn ghost wide" data-export="yes">Only "Yes" and "Confirmed" (CSV)</button>
+      <button class="btn ghost wide" id="printBtn">Print or save as PDF</button>
+    </div>
+    <div class="panel"><h2>Backup</h2>
+      <p class="hint">Your updates are saved only in this browser. Take a backup regularly, and before changing phone or clearing browser data.</p>
+      <button class="btn ghost wide" id="backupBtn">Download backup</button>
+      <label class="btn ghost wide">Restore from backup<input id="restore" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <div class="panel"><h2>UP FSDA website rule</h2>
+      <p>Order dated 1 October 2026, applied from 1 November 2026. The website should show licence details, pharmacist details and weekly stock, with a QR code at the counter. Hospital pharmacies must also show purchase (PTR) and selling (PTC) prices; reported deadline 31 December 2026.</p>
+      <p class="hint">Based on news reports, not the official order. Confirm with the Drug Inspector before promising anything to a client.</p>
+    </div>
+  </section>
+  <div id="printArea"></div>
+</main>
+
+<nav class="tabs" aria-label="Sections"><i id="blob"></i>
+  <button data-view="leads" class="active"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Leads</button>
+  <button data-view="dashboard"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg></span>Dashboard</button>
+  <button data-view="export"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span>Export</button>
+</nav>
+
+<dialog id="sheet"><form method="dialog" id="leadForm">
+  <h2 id="sheetTitle"></h2>
+  <label>Call result</label><div class="chips" id="statusChips"></div>
+  <label>Website check (after viewing Google)</label>
+  <select name="website"><option value="unchecked">Not checked yet</option><option value="none">No website</option><option value="has">Has a website</option></select>
+  <label>Interest rating</label><div class="stars" id="stars"></div>
+  <div class="row"><div><label>Contact person</label><input name="person" maxlength="60"></div><div><label>Quoted price (&#8377;)</label><input name="price" type="number" min="0" inputmode="numeric"></div></div>
+  <label>Follow-up date</label><input name="followUp" type="date">
+  <label>Notes (what did they say?)</label><textarea name="notes" rows="3" maxlength="1000"></textarea>
+  <p class="hint" id="history"></p>
+  <div class="row"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save</button></div>
+</form></dialog>
+
+<dialog id="addSheet"><form method="dialog" id="addForm">
+  <h2>Add a new store</h2>
+  <label>Store name</label><input name="name" required maxlength="80">
+  <label>City</label><input name="city" required maxlength="40">
+  <label>Address</label><textarea name="address" rows="2" maxlength="200"></textarea>
+  <label>Phone</label><input name="phone" type="tel" required pattern="[0-9+ \-]{8,18}">
+  <div class="row"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Add</button></div>
+</form></dialog>
+
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
